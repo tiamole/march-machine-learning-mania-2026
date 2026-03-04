@@ -1,0 +1,23 @@
+{
+  "id": "taiwofeyijimi/march-goodness-2026-hoe-a-ensemble-nb",
+  "title": "March Goodness 2026 HOE A Ensemble NB",
+  "code_file": "march-goodness-2026-hoe-a-ensemble.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "competition_sources": ["march-machine-learning-mania-2026"],
+  "dataset_sources": [],
+  "kernel_sources": [],
+  "keywords": [
+    "march madness",
+    "ncaa",
+    "xgboost",
+    "lightgbm",
+    "ensemble",
+    "elo",
+    "glicko-2",
+    "brier score"
+  ]
+}

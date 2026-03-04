@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Data files (Kaggle competition data — not redistributable)
+data/*.csv
+data/*.zip
+
+# Model artifacts (large binary files)
+output/models/*.pkl
+
+# Submission CSVs (contain predictions)
+output/submissions/*.csv
+
+# Calibration & feature importance outputs
+output/calibration_*.csv
+output/feature_importance_*.csv
+output/validation_report_*.txt
+output/pipeline.log
+
+# Leaderboard data
+output/leaderboard_data/
+
+# Kaggle competition zip
+output/march-machine-learning-mania-2026.zip
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
