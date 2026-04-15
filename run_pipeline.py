@@ -214,7 +214,7 @@ def step_train_models(
         team_feats = features[gender]
 
         # Create training data from historical tournament games
-        X_train, y_train, _ = create_training_data(
+        X_train, y_train, _, _mids = create_training_data(
             ds, team_feats, gender=gender,
             seasons=list(range(2003 if gender == "M" else 2010, CURRENT_SEASON)),
         )
@@ -276,7 +276,7 @@ def step_validate(
         logger.info("Validating %s model...", label)
 
         team_feats = features[gender]
-        X, y, seasons_series = create_training_data(
+        X, y, seasons_series, _mids = create_training_data(
             ds, team_feats, gender=gender,
             seasons=list(range(2003 if gender == "M" else 2010, CURRENT_SEASON)),
         )
@@ -462,10 +462,11 @@ def run_pipeline(mode: str = "full", verbose: bool = False):
     logger.info("  Season:       %d", cfg.current_season)
     logger.info("  Random Seed:  %d", cfg.random_seed)
     logger.info("  Gender Models: %s", "Separate" if cfg.train_separate_gender_models else "Combined")
-    logger.info("  Ensemble:     XGB(%.0f%%) + LGBM(%.0f%%) + LogReg(%.0f%%)",
+    logger.info("  Ensemble:     XGB(%.0f%%) + LGBM(%.0f%%) + CatBoost(%.0f%%) + LogReg(%.0f%%)",
                 cfg.ensemble.model_weights[0] * 100,
                 cfg.ensemble.model_weights[1] * 100,
-                cfg.ensemble.model_weights[2] * 100)
+                cfg.ensemble.model_weights[2] * 100,
+                cfg.ensemble.model_weights[3] * 100)
     logger.info("  Clip Range:   [%.3f, %.3f]", cfg.ensemble.clip_low, cfg.ensemble.clip_high)
     logger.info("")
 

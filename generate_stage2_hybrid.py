@@ -155,7 +155,7 @@ def main():
 
         # Train on ALL historical tournament data
         train_seasons = list(range(start_year, CURRENT_SEASON))
-        X_train, y_train, seasons_series = create_training_data(
+        X_train, y_train, seasons_series, _mids = create_training_data(
             ds, feats, gender=gender, seasons=train_seasons,
         )
 

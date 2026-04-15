@@ -268,7 +268,9 @@ class AdaptiveEloEngine:
         gender : str
             'M' or 'W'.
         include_tourney : bool
-            Whether to include tournament games in rating updates.
+            Whether to include tournament games in rating updates
+            (only affects the INTERNAL rating evolution; features are
+            always the pre-tournament snapshot).
 
         Returns
         -------
@@ -276,50 +278,34 @@ class AdaptiveEloEngine:
             Per-team per-season Elo features: EloRating, EloRD, EloGamesPlayed
         """
         reg_results = ds.m_reg_compact if gender == "M" else ds.w_reg_compact
-        tourney_results = ds.m_tourney_compact if gender == "M" else ds.w_tourney_compact
 
         if reg_results is None:
             return pd.DataFrame()
 
-        # Combine regular season + tournament results
-        if include_tourney and tourney_results is not None:
-            all_results = pd.concat([reg_results, tourney_results], ignore_index=True)
-        else:
-            all_results = reg_results.copy()
-
-        all_results = all_results.sort_values(["Season", "DayNum"])
-        seasons = sorted(all_results["Season"].unique())
-
-        logger.info("Building %s Elo ratings for %d seasons (%d-%d)...",
-                     gender, len(seasons), seasons[0], seasons[-1])
-
-        # Process each season
-        for i, season in enumerate(seasons):
-            self.process_season(all_results, season, is_first_season=(i == 0))
-
-        # Extract end-of-regular-season ratings as features
-        # We want the rating BEFORE tournament games (for prediction)
-        feature_rows = []
-
-        # Re-process using only regular season results to get pre-tournament ratings
-        pre_tourney_engine = AdaptiveEloEngine(self.cfg)
-
+        # Only process regular-season data for pre-tournament features.
+        # Previous version wastefully processed tourney data in a first pass
+        # then discarded it and re-processed reg-only in a second pass.
         reg_only = reg_results.sort_values(["Season", "DayNum"])
         reg_seasons = sorted(reg_only["Season"].unique())
 
-        for i, season in enumerate(reg_seasons):
-            pre_tourney_engine.process_season(reg_only, season, is_first_season=(i == 0))
+        logger.info("Building %s Elo ratings for %d seasons (%d-%d)...",
+                     gender, len(reg_seasons), reg_seasons[0], reg_seasons[-1])
 
-            # Snapshot after regular season (before tournament)
-            for team_id, rating in pre_tourney_engine.ratings.items():
+        feature_rows = []
+
+        for i, season in enumerate(reg_seasons):
+            self.process_season(reg_only, season, is_first_season=(i == 0))
+
+            # Snapshot after regular season (pre-tournament) — this is what
+            # models use for prediction
+            for team_id, rating in self.ratings.items():
                 feature_rows.append({
                     "Season": season,
                     "TeamID": team_id,
                     "EloRating": rating,
-                    "EloRD": pre_tourney_engine._get_rd(team_id),
-                    "EloGamesPlayed": pre_tourney_engine.games_played.get(team_id, 0),
+                    "EloRD": self._get_rd(team_id),
+                    "EloGamesPlayed": self.games_played.get(team_id, 0),
                 })
-
         features = pd.DataFrame(feature_rows)
         logger.info("Elo features: %d rows for %s", len(features), gender)
 
@@ -465,7 +451,7 @@ class Glicko2Engine:
         fA = f(A)
         fB = f(B)
 
-        for _ in range(50):  # Max iterations
+        for _ in range(25):  # Max iterations (converges well within 25)
             if abs(B - A) < 1e-6:
                 break
             C = A + (A - B) * fA / (fB - fA)

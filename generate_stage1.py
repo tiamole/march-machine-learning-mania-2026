@@ -59,7 +59,7 @@ def main():
 
         if not men_season_sub.empty and men_feats is not None:
             logger.info("  Men: training on seasons < %d...", season)
-            X_train, y_train, _ = create_training_data(
+            X_train, y_train, _, _mids = create_training_data(
                 ds, men_feats, gender="M",
                 seasons=list(range(2003, season)),
             )
@@ -89,7 +89,7 @@ def main():
 
         if not women_season_sub.empty and women_feats is not None:
             logger.info("  Women: training on seasons < %d...", season)
-            X_train_w, y_train_w, _ = create_training_data(
+            X_train_w, y_train_w, _, _mids = create_training_data(
                 ds, women_feats, gender="W",
                 seasons=list(range(2010, season)),
             )
